@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Ratings &amp; Box-Office Analysis | Project 22</title>
+  <meta name="description" content="End-to-end Data Analytics project analyzing 4,803 movies and 100,836 ratings across Python, Oracle SQL, Power BI, and GitHub Pages." />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="./assets/js/app.js" defer></script>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-badge">PROJ 22</span>
+        <span>Cinema Analytics</span>
+      </a>
+      <button id="navToggle" class="nav-toggle" aria-label="Toggle Menu">Menu</button>
+      <nav id="navLinks" class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#objectives">Objectives</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#python">Python</a>
+        <a href="#sql">Oracle SQL</a>
+        <a href="#powerbi">Power BI</a>
+        <a href="#visualizations">Visuals</a>
+        <a href="#findings">Findings</a>
+        <a href="#presentation">Slides</a>
+        <a href="#documentation">Docs &amp; SRS</a>
+        <a href="#repository">GitHub</a>
+        <a href="#conclusion">Conclusion</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HOME -->
+    <section id="home" class="hero">
+      <span class="section-tag">Sports &amp; Entertainment Analytics &bull; 2nd Year B.Tech</span>
+      <h1>Movie Ratings &amp; Box-Office Analysis</h1>
+      <p class="lead">
+        A production-grade, fully reconciled Data Analytics pipeline examining <strong>4,803 films (1916–2017)</strong>
+        and <strong>100,836 user ratings</strong> using Python, Oracle SQL (3NF + Window Functions), Microsoft Power BI DAX,
+        and automated GitHub Pages deployment.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#findings">Explore Key Findings</a>
+        <a class="btn btn-secondary" href="./presentation/Movie_Ratings_Box_Office_Analysis.pdf" download>Download Presentation PDF</a>
+        <a class="btn btn-secondary" href="./data/processed/movies_cleaned.csv" download>Download Cleaned CSV</a>
+        <a class="btn btn-secondary" href="./docs/SRS.md">Read IEEE SRS</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Total Movies Analyzed</div>
+          <div class="kpi-value">4,803</div>
+          <div class="kpi-sub">Unique TMDB IDs (3,535 MovieLens matched)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Box-Office Revenue</div>
+          <div class="kpi-value emerald">$395.10B</div>
+          <div class="kpi-sub">Avg Valid Revenue: $117.03M (n = 3,376)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Net Profit</div>
+          <div class="kpi-value cyan">$260.22B</div>
+          <div class="kpi-sub">Avg Profit: $80.59M (3,229 complete films)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Average TMDB Rating</div>
+          <div class="kpi-value">6.17 / 10</div>
+          <div class="kpi-sub">4,741 rated films &bull; 75.5% profitable</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROJECT OVERVIEW -->
+    <section id="overview">
+      <span class="section-tag">02 &bull; Problem Statement &amp; Overview</span>
+      <h2>Project Overview</h2>
+      <p class="lead">
+        Film production requires tens to hundreds of millions in upfront capital, yet audience ratings and commercial box-office
+        returns frequently diverge. Raw public film databases contain zero-encoded missing financials and multi-valued genre arrays
+        that distort profitability and inflate totals if analyzed naively.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Missing Financial Trap</h3>
+          <p>1,037 movies report <code>budget = 0</code> and 1,427 report <code>revenue = 0</code>. Treating zeros as real values creates fake losses or 100% profit margins.</p>
+        </div>
+        <div class="card">
+          <h3>Multi-Genre Double-Counting</h3>
+          <p>3,875 movies (80.7%) span 2+ genres. Joining directly to genre tags inflates total box-office revenue by ~2.9x unless isolated via a bridge model.</p>
+        </div>
+        <div class="card">
+          <h3>Single Source of Truth</h3>
+          <p>Every metric across Python, Oracle SQL views, Power BI DAX measures, the 18-slide deck, and this site reconciles to the exact dollar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. OBJECTIVES -->
+    <section id="objectives">
+      <span class="section-tag">03 &bull; Objectives &amp; Scope</span>
+      <h2>Analytical Objectives</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Core Research Goals</h3>
+          <ul class="clean">
+            <li>Identify highest-rated (min 500 votes), highest-grossing, and Top 10 most profitable movies.</li>
+            <li>Evaluate genre-wise popularity, average ratings, revenue attribution, and profitability hit rates.</li>
+            <li>Track year-wise and decade-wise box-office trajectories (1916–2017).</li>
+            <li>Measure statistical correlations: rating vs. revenue, budget vs. revenue, votes vs. revenue, and runtime vs. rating.</li>
+            <li>Discover strategic outliers: <strong>Hidden Gems</strong> vs. <strong>Low-Rated Blockbusters</strong>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Engineering Deliverables</h3>
+          <ul class="clean">
+            <li>Modular 7-script Python ETL &amp; EDA pipeline + executed Jupyter Notebook.</li>
+            <li>Oracle 3NF Database schema, constraints, 16 queries, 4 Power BI views, and 7 reconciliation checks.</li>
+            <li>Microsoft Power BI 4-page dashboard blueprint, semantic model, DAX library, and Dark Cinematic theme JSON.</li>
+            <li>IEEE 830 Software Requirements Specification (<code>docs/SRS.md</code>) and 12 technical docs.</li>
+            <li>18-slide widescreen PPTX &amp; exported PDF presentation + live GitHub Pages site.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DATASET -->
+    <section id="dataset">
+      <span class="section-tag">04 &bull; Dataset &amp; Downloads</span>
+      <h2>Datasets &amp; Provenance</h2>
+      <p class="lead">
+        Built exclusively from legitimate public datasets—never fabricated financials or scores. Raw files remain immutable in <code>data/raw/</code>.
+      </p>
+      <div class="table-wrap" style="margin-top: 1.25rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Dataset</th>
+              <th>Source &amp; License</th>
+              <th>Dimensions</th>
+              <th>Merge / Audit Summary</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TMDB 5000 Movies</strong></td>
+              <td>TMDB / Kaggle (CC0 Public)</td>
+              <td>4,803 &times; 20</td>
+              <td>0 duplicate IDs; 1 missing date; 3,229 complete financials</td>
+              <td><a href="./data/raw/movies_raw.csv" download>movies_raw.csv</a></td>
+            </tr>
+            <tr>
+              <td><strong>MovieLens User Ratings</strong></td>
+              <td>GroupLens <code>ml-latest-small</code> (Non-Commercial)</td>
+              <td>100,836 &times; 4</td>
+              <td>9,724 rated MovieLens IDs; 3,535 matched to TMDB (73.6%)</td>
+              <td><a href="./data/raw/ratings_raw.csv" download>ratings_raw.csv</a></td>
+            </tr>
+            <tr>
+              <td><strong>MovieLens Links Crosswalk</strong></td>
+              <td>GroupLens <code>links.csv</code></td>
+              <td>9,742 &times; 3</td>
+              <td>8 null tmdbIds removed; 2 duplicate tmdbIds aggregated</td>
+              <td><a href="./data/raw/links_raw.csv" download>links_raw.csv</a></td>
+            </tr>
+            <tr>
+              <td><strong>Cleaned Analytical Dataset</strong></td>
+              <td>Python Pipeline Output</td>
+              <td>4,803 &times; 45</td>
+              <td>1-row/movie master table + normalized <code>genres.csv</code> &amp; <code>movie_genres.csv</code></td>
+              <td><a href="./data/processed/movies_cleaned.csv" download>movies_cleaned.csv</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. METHODOLOGY -->
+    <section id="methodology">
+      <span class="section-tag">05 &bull; Data Quality &amp; Rules</span>
+      <h2>Methodology &amp; Transparent Formulas</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero-Financial Guardrails</h3>
+          <p><code>profit_usd = revenue_usd - budget_usd</code> is computed <strong>strictly</strong> when <code>budget_usd &gt; 0</code> AND <code>revenue_usd &gt; 0</code> (n = 3,229). Zero-revenue rows are never marked profitable.</p>
+        </div>
+        <div class="card">
+          <h3>Genre Bridge Normalization</h3>
+          <p>Nested JSON genres are normalized into 20 unique genres and 12,160 bridge rows (<code>movie_genres.csv</code>). Overall KPIs aggregate <code>movies_cleaned</code> directly; genre views join the bridge.</p>
+        </div>
+        <div class="card">
+          <h3>Vote-Threshold Credibility</h3>
+          <p>62 unvoted TMDB rows (<code>vote_count = 0</code>) are excluded from clean rating averages (<code>6.1718</code>). Top-rated rankings apply <code>tmdb_vote_count &gt;= 500</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PYTHON ANALYSIS -->
+    <section id="python">
+      <span class="section-tag">06 &bull; Python Pipeline</span>
+      <h2>Python ETL, EDA &amp; Statistical Findings</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Modular Pipeline (<code>src/</code>)</h3>
+          <ul class="clean">
+            <li><a href="./src/data_loading.py">src/data_loading.py</a> — Raw CSV ingestion &amp; schema diagnostics.</li>
+            <li><a href="./src/data_cleaning.py">src/data_cleaning.py</a> — Date parsing, zero flags &amp; JSON genre bridge extraction.</li>
+            <li><a href="./src/data_merging.py">src/data_merging.py</a> — MovieLens aggregation, key checks &amp; unmatched logging.</li>
+            <li><a href="./src/eda.py">src/eda.py</a> — Descriptive stats &amp; Pearson/Spearman tests via SciPy.</li>
+            <li><a href="./src/analysis.py">src/analysis.py</a> — KPIs, genre/yearly metrics &amp; strategic cohorts.</li>
+            <li><a href="./src/visualizations.py">src/visualizations.py</a> — 10 Matplotlib &amp; Seaborn dark-cinematic PNGs.</li>
+            <li><a href="./notebooks/movie_analysis.ipynb" download>notebooks/movie_analysis.ipynb</a> — Executed interactive notebook.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Correlation Matrix Highlights (SciPy)</h3>
+          <div class="table-wrap" style="margin-top:0.6rem;">
+            <table>
+              <thead>
+                <tr><th>Variable Pair</th><th>n</th><th>Pearson r</th><th>Spearman &rho;</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Vote Count vs. Revenue</td><td>3,374</td><td><strong>0.7583</strong></td><td>0.7487</td></tr>
+                <tr><td>Budget vs. Revenue</td><td>3,229</td><td><strong>0.7054</strong></td><td>0.6786</td></tr>
+                <tr><td>TMDB vs. MovieLens Rating</td><td>3,535</td><td><strong>0.6684</strong></td><td>0.6955</td></tr>
+                <tr><td>Runtime vs. TMDB Rating</td><td>4,717</td><td><strong>0.3616</strong></td><td>0.3858</td></tr>
+                <tr><td>TMDB Rating vs. Revenue</td><td>3,374</td><td><strong>0.1806</strong></td><td>0.1142</td></tr>
+                <tr><td>TMDB Rating vs. Budget</td><td>3,755</td><td><strong>0.0036</strong></td><td>-0.0794</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ORACLE SQL ANALYSIS -->
+    <section id="sql">
+      <span class="section-tag">07 &bull; Oracle SQL Warehouse</span>
+      <h2>Oracle 3NF Schema &amp; Analytical Queries</h2>
+      <p class="lead">
+        Normalized relational model (<code>MOVIES</code>, <code>GENRES</code>, <code>MOVIE_GENRES</code>, <code>RATINGS</code>)
+        with check constraints, B-tree indexes, 16 analytical queries, 4 Power BI views, and 7 reconciliation checks.
+      </p>
+      <div class="grid-3">
+        <a class="download-pill" href="./sql/01_create_tables.sql" download><span>01_create_tables.sql</span><span>DDL</span></a>
+        <a class="download-pill" href="./sql/02_create_constraints.sql" download><span>02_create_constraints.sql</span><span>PK/FK/IDX</span></a>
+        <a class="download-pill" href="./sql/03_load_data.sql" download><span>03_load_data.sql</span><span>SQLcl/DML</span></a>
+        <a class="download-pill" href="./sql/04_analysis_queries.sql" download><span>04_analysis_queries.sql</span><span>16 Queries</span></a>
+        <a class="download-pill" href="./sql/05_create_views.sql" download><span>05_create_views.sql</span><span>4 BI Views</span></a>
+        <a class="download-pill" href="./sql/06_validation_queries.sql" download><span>06_validation_queries.sql</span><span>7 Audits</span></a>
+      </div>
+      <pre>-- Sample Oracle SQL Window Function Query (Q9: YoY Box-Office Revenue Growth)
+WITH yearly_rev AS (
+    SELECT release_year, COUNT(*) AS movies_released, SUM(revenue_usd) AS total_revenue_usd
+    FROM movies WHERE release_year BETWEEN 1995 AND 2016 GROUP BY release_year
+)
+SELECT release_year, movies_released, total_revenue_usd,
+       LAG(total_revenue_usd) OVER (ORDER BY release_year) AS prev_year_revenue,
+       ROUND(100 * (total_revenue_usd - LAG(total_revenue_usd) OVER (ORDER BY release_year))
+             / NULLIF(LAG(total_revenue_usd) OVER (ORDER BY release_year), 0), 2) AS yoy_growth_pct
+FROM yearly_rev ORDER BY release_year;</pre>
+    </section>
+
+    <!-- 8. POWER BI DASHBOARD -->
+    <section id="powerbi">
+      <span class="section-tag">08 &bull; Business Intelligence</span>
+      <h2>Power BI Dashboard Blueprint &amp; Interactive Preview</h2>
+      <p class="lead">
+        Complete 4-page Dark Cinematic Power BI architecture backed by <code>CROSSFILTER</code> DAX measures that reconcile 100% with Python and Oracle SQL.
+      </p>
+      <div class="grid-2">
+        <div class="chart-box">
+          <h3>Top 12 Genres: Total Revenue vs. Total Profit ($B)</h3>
+          <div class="chart-canvas-wrap"><canvas id="genreRevenueChart"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>Genre Average TMDB Rating (50+ Rated Films)</h3>
+          <div class="chart-canvas-wrap"><canvas id="genreRatingChart"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>Year-Wise Box-Office Revenue &amp; Release Volume (1985–2016)</h3>
+          <div class="chart-canvas-wrap"><canvas id="yearlyTrendChart"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>TMDB Audience Rating Distribution (n = 4,741)</h3>
+          <div class="chart-canvas-wrap"><canvas id="ratingDistChart"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top: 1.25rem;">
+        <a class="download-pill" href="./powerbi/dashboard_documentation.md"><span>Dashboard 4-Page Blueprint</span><span>Spec</span></a>
+        <a class="download-pill" href="./powerbi/dax_measures.md"><span>DAX Measure Library</span><span>16 Measures</span></a>
+        <a class="download-pill" href="./powerbi/cinematic_theme.json" download><span>Cinematic Theme JSON</span><span>Theme</span></a>
+      </div>
+    </section>
+
+    <!-- 9. VISUALIZATIONS -->
+    <section id="visualizations">
+      <span class="section-tag">09 &bull; Matplotlib &amp; Seaborn Gallery</span>
+      <h2>Analytical Visualizations (10 High-DPI Charts)</h2>
+      <div class="gallery-grid">
+        <div class="gallery-card">
+          <img src="./assets/charts/01_rating_distribution.png" alt="TMDB Rating Distribution" loading="lazy" />
+          <div class="caption"><strong>01. Rating Distribution</strong>4,741 rated films centered around Mean 6.17 and Median 6.20.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/02_revenue_budget_distribution.png" alt="Revenue and Budget Distribution" loading="lazy" />
+          <div class="caption"><strong>02. Budget &amp; Revenue Distributions</strong>Log10 distributions isolating non-zero reported financials.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/03_genre_movie_count_and_rating.png" alt="Genre Movie Count and Rating" loading="lazy" />
+          <div class="caption"><strong>03. Genre Volume vs. Rating</strong>Drama leads volume (2,297); History (6.72) &amp; Drama (6.45) lead ratings.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/04_genre_revenue_and_profit.png" alt="Genre Revenue and Profit" loading="lazy" />
+          <div class="caption"><strong>04. Genre Revenue vs. Avg Profit</strong>Adventure ($164.8B) leads total gross; Animation ($198.1M) leads avg profit.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/05_yearly_box_office_trends.png" alt="Yearly Box Office Trends" loading="lazy" />
+          <div class="caption"><strong>05. Yearly Box-Office Trends</strong>Box-office revenue peaked at $24.14B in 2012; releases peaked at 247 in 2009.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/06_budget_vs_revenue_scatter.png" alt="Budget vs Revenue Scatter" loading="lazy" />
+          <div class="caption"><strong>06. Budget vs. Revenue</strong>75.5% of complete-financial films clear the break-even line (r = 0.7054).</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/07_rating_vs_revenue_quadrants.png" alt="Rating vs Revenue Quadrants" loading="lazy" />
+          <div class="caption"><strong>07. Rating vs. Revenue Quadrants</strong>Reveals Hidden Gems (7.5+ rating, &lt;$15M) and Low-Rated Blockbusters.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/08_top10_profit_movies.png" alt="Top 10 Most Profitable Movies" loading="lazy" />
+          <div class="caption"><strong>08. Top 10 Profit Leaders</strong>Avatar ($2.55B) and Titanic ($1.65B) top all 3,229 complete-financial releases.</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/09_runtime_vs_rating_and_era.png" alt="Runtime vs Rating and Decade" loading="lazy" />
+          <div class="caption"><strong>09. Runtime &amp; Decade Evolution</strong>Longer runtimes correlate positively with ratings (r = 0.3616).</div>
+        </div>
+        <div class="gallery-card">
+          <img src="./assets/charts/10_correlation_heatmap.png" alt="Correlation Heatmap" loading="lazy" />
+          <div class="caption"><strong>10. Full Correlation Matrix</strong>Vote count (0.76) and budget (0.71) drive revenue far more than rating (0.18).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. KEY FINDINGS -->
+    <section id="findings">
+      <span class="section-tag">10 &bull; Interactive Data Explorer</span>
+      <h2>Key Findings &amp; Notable Movie Cohorts</h2>
+      <p class="lead">Switch between validated cohorts loaded directly from <code>reports/analysis_results.json</code>.</p>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-cohort="top_10_profit">Top 10 by Profit</button>
+        <button class="tab-btn" data-cohort="top_10_revenue">Top 10 Grossing</button>
+        <button class="tab-btn" data-cohort="top_10_rated">Top 10 Rated (500+ Votes)</button>
+        <button class="tab-btn" data-cohort="hidden_gems">Hidden Gems (High Rating / Low Rev)</button>
+        <button class="tab-btn" data-cohort="low_rated_blockbusters">Low-Rated Blockbusters</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Year</th>
+              <th>Primary Genre</th>
+              <th>Budget</th>
+              <th>Revenue</th>
+              <th>Net Profit</th>
+              <th>TMDB (Votes)</th>
+              <th>MovieLens</th>
+            </tr>
+          </thead>
+          <tbody id="cohortTableBody">
+            <tr><td colspan="9">Loading verified dataset outputs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Top Strategic Insights</h3>
+          <ul class="clean">
+            <li><strong>Budget &amp; Scale Win Box Office:</strong> Budget (r = 0.7054) and vote volume (r = 0.7583) strongly explain revenue, while rating alone is weak (r = 0.1806).</li>
+            <li><strong>Animation Leads Unit Economics:</strong> Animation averages $198.09M profit per film (80.32% profitable); Horror achieves the highest hit rate (81.93%).</li>
+            <li><strong>Prestige vs. Pop:</strong> History (6.72), War (6.71), and Drama (6.45) top audience quality, while Action &amp; Adventure capture the largest revenue share.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Cross-Platform &amp; Outlier Proof</h3>
+          <ul class="clean">
+            <li><strong>TMDB ↔ MovieLens Consensus:</strong> Strong correlation (r = 0.6684) across 3,535 shared films.</li>
+            <li><strong>Hidden Gems:</strong> <em>Whiplash</em> (8.3 rating, $13.1M rev) and <em>12 Angry Men</em> (8.2 rating, $1.0M rev) earn elite acclaim without blockbuster grosses.</li>
+            <li><strong>IP Insulation:</strong> <em>Transformers: Dark of the Moon</em> (6.1 rating, $1.12B rev) proves franchise IP can outperform weak scores.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. PRESENTATION -->
+    <section id="presentation">
+      <span class="section-tag">11 &bull; Executive Deck</span>
+      <h2>College Project Presentation (18 Slides)</h2>
+      <p class="lead">
+        Widescreen 16:9 presentation designed in a dark obsidian &amp; gold cinematic theme, featuring verified tables and high-DPI charts.
+      </p>
+      <div class="hero-actions" style="margin-bottom:0;">
+        <a class="btn btn-primary" href="./presentation/Movie_Ratings_Box_Office_Analysis.pdf" download>Download Presentation PDF</a>
+        <a class="btn btn-secondary" href="./presentation/Movie_Ratings_Box_Office_Analysis.pptx" download>Download PowerPoint (.pptx)</a>
+      </div>
+    </section>
+
+    <!-- 12. DOCUMENTATION -->
+    <section id="documentation">
+      <span class="section-tag">12 &bull; Complete Technical Docs &amp; SRS</span>
+      <h2>Documentation, IEEE SRS &amp; Audit Reports</h2>
+      <div class="grid-3">
+        <a class="download-pill" href="./docs/SRS.md"><span>IEEE 830 SRS Document</span><span>SRS.md</span></a>
+        <a class="download-pill" href="./reports/data_quality_report.md"><span>Data Quality &amp; Reconciliation Report</span><span>Audit</span></a>
+        <a class="download-pill" href="./reports/insights_summary.md"><span>12 Insights &amp; Recommendations</span><span>Report</span></a>
+        <a class="download-pill" href="./docs/index.md"><span>Documentation Hub Index</span><span>Docs</span></a>
+        <a class="download-pill" href="./docs/database_schema.md"><span>Oracle 3NF Database Schema</span><span>ER Diagram</span></a>
+        <a class="download-pill" href="./docs/installation_guide.md"><span>System-Matched Software Guide</span><span>Setup</span></a>
+      </div>
+    </section>
+
+    <!-- 13. GITHUB REPOSITORY -->
+    <section id="repository">
+      <span class="section-tag">13 &bull; Source Code &amp; CI/CD</span>
+      <h2>GitHub Repository &amp; Automated Deployment</h2>
+      <div class="card">
+        <h3>Repository Structure &amp; GitHub Actions</h3>
+        <p>
+          All raw/processed datasets, Python modules, Jupyter notebook, Oracle SQL scripts, Power BI specs, SRS, presentation files,
+          and this web portal are organized in a clean, version-controlled repository deployed via <code>.github/workflows/deploy.yml</code>.
+        </p>
+        <div class="hero-actions" style="margin: 1rem 0 0;">
+          <a id="repoLinkBtn" class="btn btn-secondary" href="https://github.com/Prajjwal115/movie-ratings-box-office-analysis" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn btn-secondary" href="./README.md">View README.md</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. CONCLUSION -->
+    <section id="conclusion">
+      <span class="section-tag">14 &bull; Conclusion &amp; Future Scope</span>
+      <h2>Conclusion</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Key Takeaways</h3>
+          <p>
+            Box-office success is governed primarily by production scale, distribution reach (reflected by audience vote volume),
+            and franchise/genre positioning rather than critical rating alone. Rigorous financial flagging and bridge-table
+            normalization are mandatory to prevent misleading profit estimates and multi-genre revenue inflation.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Future Enhancements</h3>
+          <ul class="clean">
+            <li>CPI inflation adjustment for multi-decade dollar parity.</li>
+            <li>Machine learning revenue prediction (XGBoost / Random Forest).</li>
+            <li>Streaming SVOD engagement integration &amp; live TMDB API sync.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>Project 22: Movie Ratings and Box-Office Analysis</strong> &bull; 2nd Year B.Tech (Data Analytics)<br />
+      Data Sources: TMDB 5000 &amp; GroupLens MovieLens (<code>ml-latest-small</code>) &bull; Reconciled across Python, Oracle SQL &amp; Power BI
+    </div>
+  </footer>
+</body>
+</html>
