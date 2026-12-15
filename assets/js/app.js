@@ -9,7 +9,21 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   loadAnalyticsData();
+  configureGitHubRepoLink();
 });
+
+function configureGitHubRepoLink() {
+  const btn = document.getElementById("repoLinkBtn");
+  if (!btn) return;
+  if (window.location.hostname.endsWith(".github.io")) {
+    const owner = window.location.hostname.split(".")[0];
+    const repo = window.location.pathname.split("/").filter(Boolean)[0] || "movie-ratings-box-office-analysis";
+    btn.href = `https://github.com/${owner}/${repo}`;
+    btn.target = "_blank";
+    btn.rel = "noopener";
+    btn.textContent = "View on GitHub";
+  }
+}
 
 const fmtUSD = (val) => {
   if (val === null || val === undefined || Number.isNaN(val)) return "—";
