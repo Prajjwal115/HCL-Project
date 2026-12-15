@@ -1,0 +1,59 @@
+{
+  "name": "Cinematic Gold & Obsidian",
+  "dataColors": [
+    "#E5B842",
+    "#38BDF8",
+    "#10B981",
+    "#F43F5E",
+    "#A78BFA",
+    "#F59E0B",
+    "#EC4899",
+    "#14B8A6"
+  ],
+  "background": "#0B0F19",
+  "foreground": "#F3F4F6",
+  "tableAccent": "#E5B842",
+  "good": "#10B981",
+  "neutral": "#E5B842",
+  "bad": "#F43F5E",
+  "maximum": "#E5B842",
+  "center": "#38BDF8",
+  "minimum": "#1E293B",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#131B2E" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#24304D" } },
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "#F3F4F6" } },
+            "fontSize": 13,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#0B0F19" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
